@@ -2,7 +2,8 @@
 
 A Python research platform for quantitative prediction-market analysis, beginning
 with NFL markets on Polymarket. This repository currently contains architectural
-boundaries, documentation, read-only Polymarket market discovery, and offline tests.
+boundaries, documentation, read-only Polymarket discovery, reproducible NFL
+schedule/result ingestion, and offline tests.
 There is no trained model, backtester, or order executor yet.
 
 ## Quick start
@@ -65,3 +66,26 @@ This retains TLS verification. The path is platform-specific; do not disable
 certificate verification. Network/response failures produce a concise error and
 exit 1; invalid CLI/configuration arguments exit 2. Successful scans, including
 empty results or scans with explicit skipped-record warnings, exit 0.
+
+## Historical NFL games
+
+```sh
+# Fetch the current nflverse schedule file and save a new capture under data/nfl/.
+poly-trader nfl games --season 2024 --week 1
+poly-trader nfl games --season 2024 --team KC
+
+# Reuse the capture directory printed by the command; this is strictly offline.
+poly-trader nfl games --season 2024 --week 1 --snapshot data/nfl/<capture-id>
+```
+
+`--season` is required. `--week` and `--team` are optional; team accepts registered
+codes, franchise labels, or stable internal IDs. `--cache-dir <directory>` changes
+the location for a new capture and is mutually exclusive with `--snapshot`.
+An online query downloads and validates the full source CSV before filtering. New
+captures preserve raw bytes plus SHA-256/provenance/version manifests. The default
+`data/nfl/` location is ignored by Git. No database or model is required.
+
+The same trusted `SSL_CERT_FILE` setup above applies if your Python installation
+needs it. See [data sources](docs/DATA_SOURCES.md) for attribution, 1999+ coverage,
+team aliases, and unknown historical availability. `result_reported` means the
+provider supplied both scores; it is not an independently verified final whistle.

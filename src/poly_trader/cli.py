@@ -8,6 +8,7 @@ from poly_trader.config import Settings
 from poly_trader.polymarket.errors import ProviderError
 from poly_trader.polymarket.provider import PolymarketProvider
 from poly_trader.sports.nfl import nfl_reasons
+from poly_trader.sports import nfl_cli
 
 
 def _bounded_int(value: str) -> int:
@@ -38,6 +39,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                              help="events per request (default: 50)")
         command.add_argument("--max-pages", type=_bounded_int, default=2,
                              help="maximum event pages fetched (default: 2)")
+    nfl_cli.configure_parser(commands.add_parser("nfl", help="historical NFL schedules/results"))
     args = parser.parse_args(argv)
     try:
         settings = Settings.from_env()
@@ -47,6 +49,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Poly-Trader | mode={settings.execution_mode}")
         print("Read-only discovery: poly-trader markets list | poly-trader markets nfl")
         return 0
+    if args.command == "nfl":
+        return nfl_cli.run(args)
     try:
         result = PolymarketProvider().discover(
             nfl=args.action == "nfl", page_size=args.page_size, max_pages=args.max_pages,

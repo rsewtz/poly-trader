@@ -1,0 +1,6 @@
+game_id,season,game_type,week,gameday,gametime,away_team,away_score,home_team,home_score,location,stadium
+2024_01_BAL_KC,2024,REG,1,2024-09-05,20:20,BAL,20,KC,27,Home,Synthetic Stadium
+2024_22_KC_PHI,2024,SB,22,2025-02-09,18:30,KC,22,PHI,40,Neutral,Synthetic Neutral Venue
+2024_02_LA_SF,2024,REG,2,2024-09-15,13:00,LA,0,SF,0,Home,NA
+2026_18_OAK_SD,2026,REG,18,2027-01-10,13:00,OAK,NA,SD,NA,Home,NA
+2022_17_BUF_CIN,2022,REG,17,2023-01-02,20:30,BUF,NA,CIN,NA,Home,NA

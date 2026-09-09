@@ -6,7 +6,8 @@ One installable Python modular monolith (`src/poly_trader`). No services,
 message bus, database, ML framework, or dependency-injection framework is needed
 for the foundation. Packages establish ownership, not completed capabilities.
 Implemented domain records include `models.prediction.Prediction` and the
-read-only market observation contracts in `data/markets.py`.
+read-only market observation contracts in `data/markets.py`, football records in
+`sports/football.py`, and `data/provenance.py`.
 
 ## Boundaries and flow
 
@@ -84,8 +85,8 @@ never overwrite history silently. Join features by availability at the predictio
 cutoff, not merely by game date. Details: `DATA_SOURCES.md` and `MODELING.md`.
 
 Research outputs must link dataset versions, code revision (including dirty state),
-configuration, environment, model version, and seed. No persistence backend has
-been selected. Prefer a simple local backend once actual query patterns are known.
+configuration, environment, model version, and seed. NFL ingestion uses versioned
+local CSV captures with manifests; no database has been selected.
 
 ## Phase 1: implemented read-only discovery
 
@@ -116,8 +117,44 @@ NFL filtering resolves a tag ID dynamically, then checks metadata for NFL,
 National Football League, or Super Bowl evidence. Classification is independently
 usable on any normalized snapshot. No team-name or matchup-specific rules exist.
 
-Everything is in memory. A future persistence adapter should accept normalized
+Polymarket discovery remains in memory. A future persistence adapter should accept normalized
 observations plus versioned source/provenance records at this boundary, rather than
 put database code into the HTTP client. No raw snapshots are saved automatically.
 Offset scans of a changing catalog are not atomic historical datasets; a future
 capture workflow will need durable provenance and stronger pagination guarantees.
+
+## NFL historical ingestion: implemented
+
+```text
+nflverse public schedule CSV release
+  -> sports.nflverse.client (GET-only, timeout/retries/size limit)
+  -> sports.nflverse.normalize + sports.teams registry
+  -> sports.football Game / Team / GameResult + data.DataProvenance
+  -> sports.nflverse.provider.GameDataset (season/week/team filtering)
+  -> CLI or future research callers
+```
+
+`data/provenance.py` owns shared source lineage. Football-specific records and
+identity policy live in `sports`; raw column names stay inside `sports/nflverse`.
+`sports/nfl.py` still classifies Polymarket metadata; it is not a game identity
+resolver, and no market-to-game matching is implemented here. `sports/nfl_cli.py`
+handles NFL presentation while the root CLI dispatches commands after safety
+configuration validation. Imports and the default status command remain offline.
+
+The provider normalizes and validates the full capture before selecting records.
+A bad row fails the dataset rather than silently dropping historical observations.
+Fixed franchise IDs avoid making provider abbreviations part of downstream identity.
+Results are nested separately from the game schedule, with unavailable completion
+and publication times explicit. These records do not offer an as-of feature view.
+
+`sports/nflverse/cache.py` persists source bytes and a versioned manifest only after
+successful validation. Separate capture directories preserve successive revisions;
+there is no automatic merging or overwrite. `--snapshot` verifies the checksum,
+checks normalization versions, and rebuilds the same records without contacting the
+provider or changing provenance. It is a small provider-specific capture mechanism,
+not a general database framework. A future normalized store can consume `GameDataset`
+without parsing CSV or inheriting provider field names.
+
+No predictive model, advanced statistics, strategy, or execution code is part of
+this dependency. Temporal semantics and source limitations are detailed in
+`DATA_SOURCES.md`; experiments must cite both capture checksum and code version.

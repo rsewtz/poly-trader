@@ -11,8 +11,8 @@
 | Future injury/weather/stats/sportsbooks | Additional features | Publication timestamps, historical revisions, redistribution rights |
 
 Gamma public discovery endpoints were checked against official documentation for
-Phase 1. Historical coverage, licensing/redistribution terms, and other sources
-remain unverified. Consult current official documentation before expanding usage. Keep credentials
+Phase 1. NFL schedules now use the nflverse release documented below. Other
+providers and their historical coverage/usage terms remain unverified. Consult current official documentation before expanding usage. Keep credentials
 out of fixtures, logs, notebooks, and committed configuration.
 
 ## Required data semantics
@@ -33,7 +33,8 @@ Versioned dataset manifests should include source, retrieval time, coverage,
 schema version, checksum, transformation/code version, local/remote location,
 license/usage notes, and known missingness. Large payloads live in ignored `data/`;
 reviewed small synthetic fixtures belong in `tests/fixtures/` when needed.
-Gamma is the first provider; no storage engine has been selected.
+Gamma discovery remains in memory. NFL schedule captures now use local CSV files
+and manifests, without a database.
 
 ## Implemented Gamma integration (2026-09-09)
 
@@ -92,3 +93,107 @@ including rule-change and player-retirement topics. The general query with the s
 scan bounds returned five markets. Both reported the scan limit; neither was a full
 catalog scan. Local Python required `SSL_CERT_FILE=/etc/ssl/cert.pem` to use the
 system trust bundle; TLS verification remained enabled. No payloads were persisted.
+
+## Implemented NFL schedules/results (2026-09-09)
+
+Source: [nflverse schedules release](https://github.com/nflverse/nflverse-data/releases/tag/schedules),
+asset `games.csv`, at
+`https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv`.
+This is one provider, not a multi-source reconciliation system. The
+[nflreadr schedule documentation](https://nflreadr.nflverse.com/reference/load_schedules.html)
+credits Lee Sharpe as schedule maintainer. The release repository publishes
+[CC BY 4.0](https://github.com/nflverse/nflverse-data/blob/main/LICENSE.md).
+Retain nflverse/Lee Sharpe attribution, the license link, and a description of
+normalization when sharing derived data; the capture manifest includes attribution.
+This license statement applies to the selected release repository, not every NFL
+provider or third-party asset. No team logos or other media are downloaded.
+
+Field semantics were checked against the current
+[schedule dictionary CSV](https://raw.githubusercontent.com/nflverse/nflreadr/main/data-raw/dictionary_schedules.csv).
+The older nfldata DATASETS.md has outdated identifiers/week conventions; the
+adapter uses the current human-readable `game_id`, not the old numeric ID.
+
+### Coverage and mapping
+
+The verified capture contains 7,548 records spanning seasons 1999–2026, including
+regular-season and postseason games; no preseason integration is provided. There
+were 7,276 reported results, 272 future scheduled records, and 259 missing kickoff
+times. The 2024 season contains 285 records. Counts describe this capture, not a
+promise of future completeness. The asset is updated in place and can revise or
+omit games. An absent game cannot be inferred to be a bye, cancellation, or loss.
+
+Normalize season as the football season, not kickoff's calendar year; January and
+February games can belong to the preceding season. Map `REG/WC/DIV/CON/SB` to
+`regular/wild_card/divisional/conference/super_bowl`. Retain source week; the regular
+season expanded in 2021, so week alone does not identify playoff rounds.
+Home/away are designated sides; `location=Neutral` retains neutral-site context.
+
+Fixed internal IDs in `sports/teams.py` identify franchises. Explicit source aliases
+cover relocations (`OAK/LV`, `SD/LAC`, `STL/LA/LAR`) and spelling variants (`JAC/JAX`,
+`WAS/WSH`). No fuzzy team matching is performed. Unknown aliases fail ingestion.
+Franchise labels are not historical city labels; exact provider codes remain in
+the raw capture and provider game ID. The registry covers the selected 1999+ scope,
+not all historical NFL franchise lineage.
+
+Internal game IDs combine season, normalized game type, source week, and stable
+away/home team IDs. Kickoff changes do not alter identity. A provider correction to
+week, round, or participants can change the ID and needs explicit future identity
+reconciliation; do not silently merge those revisions. Provider IDs are retained
+and checked against row season/week/participants.
+
+### Time, scores, and status
+
+`gameday` plus `gametime` uses the documented `America/New_York` timezone, even for
+international games; convert to UTC with DST rules. Reject ambiguous/nonexistent
+local times rather than guessing. If time is missing, preserve the date with
+`scheduled_start=None`; do not invent a midnight kickoff. These are the provider's
+current schedule values, not the original pregame schedule or a verified actual
+kickoff history.
+
+Both scores present creates a `GameResult` and status `result_reported`; zeros and
+ties are preserved. This reflects the provider's score report, not an independently
+verified final whistle. One missing score, a negative/fractional score, or reported
+scores for a future scheduled date/time rejects the dataset. Both scores missing
+remains `result=None`: a known future kickoff is `scheduled`, otherwise `unknown`.
+Do not infer postponement/cancellation, zero scores, or a final result from elapsed
+time alone. `GameResult.completed_at` remains None.
+
+`DataProvenance.retrieved_at` is our aware UTC receipt time; `source_observed_at`
+and `available_at` remain None because this source does not provide row-level
+observation/publication timestamps. Event time is represented separately by the
+game's schedule fields and unknown result-completion time. Neither kickoff, file
+HTTP metadata, nor retrieval time is proof that a result/revision was available
+at a past model cutoff. Cached replay preserves original retrieval time and rejects
+manifests asserting unsupported historical availability.
+
+Current final scores can be research labels. Using earlier games' scores as features
+still requires an explicit availability/lag policy or better historical evidence;
+no as-of feature API or automatic historical availability claim is implemented.
+Raw CSV includes additional fields such as odds/weather; they are retained only as
+source bytes, never normalized or made available as modeling features in this phase.
+
+### Captures, reproducibility, and failures
+
+Each online query downloads the full small CSV once (20-second timeout, at most
+three attempts, 10 MiB cap), validates it, then writes a new ignored
+`data/nfl/<receipt-time>-<unique-id>/` directory containing `games.csv` and
+`manifest.json`. No existing capture is overwritten. The manifest records source
+URL, SHA-256, retrieval time, license/attribution, schema/normalizer/team-map versions,
+Python version, source timezone, and observed season/record coverage.
+
+`--snapshot <directory>` performs checksum-verified offline replay with no network
+fallback and no timestamp refresh. Use the exact capture/checksum and code revision
+in experiment manifests. Re-normalization requires matching recorded normalizer and
+team-map versions; bump those versions when semantics change. Keep the matching
+Python/timezone environment for exact replay; system timezone data is not pinned
+by this foundation. A checksum identifies content, not source authenticity or
+historical availability. Local manifests are provenance records, not signed proofs.
+
+Malformed CSV, missing required columns, inconsistent IDs, unknown teams, and
+conflicting duplicates fail the full capture rather than return partial research
+data. Identical normalized duplicate rows are deduplicated. Empty filtered results
+are valid and report captured seasons; an empty source file fails validation.
+Disk/cache/network errors surface as CLI errors. No database or latest-cache pointer
+exists; every refresh is explicit, and interrupted captures lacking a valid manifest
+are unusable. Local payloads/manifests are ignored by Git; share small reviewed
+experiment references deliberately.

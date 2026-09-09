@@ -38,3 +38,17 @@ when research dependencies are selected, before claiming reproducible model runs
 
 Notebooks explore; reusable transformations, training, and evaluation live in
 `src/`. Clear sensitive/large notebook outputs before committing.
+
+## NFL ingestion dependency now available
+
+Use `NflverseProvider.games(season=..., snapshot=Path(...))` to obtain normalized
+football records from an explicit saved capture. Reusable modeling code must consume
+Game/GameResult and DataProvenance, not parse the raw CSV. Record capture checksum,
+normalizer/team-map versions, and code revision in the experiment definition.
+
+Scores in a current historical dataset can supply labels, but rolling features from
+past game results still need a documented availability policy. Neither scheduled
+kickoff nor today's retrieval establishes when a score/revision was public. Source
+availability and completion timestamps are currently unknown. Do not infer that a
+row was available at a cutoff simply because its game date precedes that cutoff.
+No baseline or feature pipeline has been implemented in this ingestion phase.

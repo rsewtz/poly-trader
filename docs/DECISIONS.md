@@ -54,3 +54,27 @@ incomplete; strict validation can exclude usable portions of malformed records.
 No database, SDK, authentication, or trading capability is needed. Add persistence
 and stronger capture guarantees only with a concrete historical research workflow.
 ADR-005's original Prediction-only scope is expanded by these now-justified records.
+
+## ADR-007 — One NFL schedule provider with explicit franchise identities
+
+Date: 2026-09-09. Status: accepted.
+Use the nflverse schedules CSV release for the initial 1999+ schedule/result layer.
+It is small, code-accessible, documented, and published in a CC BY 4.0 repository.
+Use standard-library CSV/HTTPS/zoneinfo and no dataframe dependency. Separate raw
+parsing from Game/Team/GameResult and generic DataProvenance records. Fixed internal
+franchise IDs and an explicit alias registry cover relocations without fuzzy matches.
+Tradeoffs: source corrections can change week-based game identity; older franchise
+history and other providers need deliberate mapping extensions. Results have no
+verified completion/publication timestamps, so historical availability stays unknown.
+
+## ADR-008 — Versioned local NFL captures before modeling
+
+Date: 2026-09-09. Status: accepted.
+Persist exact raw CSV plus source/checksum/version/receipt/coverage manifests in new
+ignored capture directories. Require explicit snapshot selection for offline replay;
+never silently refresh a missing cache or overwrite a capture. Reject malformed or
+conflicting source records as a whole dataset. Source and normalized schema versions
+must accompany later experiments; no database or automatic revision merging yet.
+Tradeoffs: full small-file downloads, duplicated raw captures, stricter ingestion
+failures, and dependence on matching code/timezone environments. Raw capture/replay
+supports reproducibility, not historical availability or guaranteed source accuracy.
