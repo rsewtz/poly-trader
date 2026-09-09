@@ -5,7 +5,8 @@
 One installable Python modular monolith (`src/poly_trader`). No services,
 message bus, database, ML framework, or dependency-injection framework is needed
 for the foundation. Packages establish ownership, not completed capabilities.
-The only domain object implemented today is `models.prediction.Prediction`.
+Implemented domain records include `models.prediction.Prediction` and the
+read-only market observation contracts in `data/markets.py`.
 
 ## Boundaries and flow
 
@@ -85,3 +86,38 @@ cutoff, not merely by game date. Details: `DATA_SOURCES.md` and `MODELING.md`.
 Research outputs must link dataset versions, code revision (including dirty state),
 configuration, environment, model version, and seed. No persistence backend has
 been selected. Prefer a simple local backend once actual query patterns are known.
+
+## Phase 1: implemented read-only discovery
+
+```text
+Gamma GET /tags/slug/nfl (NFL mode only) + GET /events
+  -> polymarket.client.GammaClient (TLS, timeout, bounded retries)
+  -> polymarket.normalize (provider JSON validation/mapping)
+  -> data.markets Event / Market / Outcome / MarketSnapshot
+  -> polymarket.provider.PolymarketProvider.discover
+  -> sports.nfl.nfl_reasons + CLI display
+```
+
+The client exposes only two allowlisted public GET paths. Raw JSON is confined to
+`polymarket`; application consumers receive a `DiscoveryResult` containing immutable
+snapshots, warnings, page count, and a scan-limit indicator. A network/top-level
+schema error fails the call; invalid individual events/markets are skipped with
+context. Event-level filters are followed by explicit nested-market active/open
+checks. Missing state is excluded with a warning. Missing optional fields remain
+None; invalid supplied fields reject that record instead of silently repairing it.
+
+`Event` retains parent metadata. `Market.event_id` refers to it; `Outcome.index`
+preserves the provider's outcome/token ordering. Snapshot prices align by index,
+use Decimal, and are neither complemented nor renormalized. A market may appear
+under multiple events: deduplication is by (event ID, market ID), preserving each
+relationship while avoiding repeated-page duplicates. This is not portfolio data.
+
+NFL filtering resolves a tag ID dynamically, then checks metadata for NFL,
+National Football League, or Super Bowl evidence. Classification is independently
+usable on any normalized snapshot. No team-name or matchup-specific rules exist.
+
+Everything is in memory. A future persistence adapter should accept normalized
+observations plus versioned source/provenance records at this boundary, rather than
+put database code into the HTTP client. No raw snapshots are saved automatically.
+Offset scans of a changing catalog are not atomic historical datasets; a future
+capture workflow will need durable provenance and stronger pagination guarantees.

@@ -40,3 +40,17 @@ Implement only the small Prediction record now. Document homes for other domain
 objects and add protocols alongside real consumers/adapters. Tradeoff: the initial
 packages are intentionally sparse; documentation must accurately distinguish plans
 from runnable behavior.
+
+## ADR-006 — Public Gamma discovery and immutable in-memory snapshots
+
+Date: 2026-09-09. Status: accepted.
+Use standard-library HTTPS GETs to Gamma events plus dynamic NFL tag lookup.
+Normalize provider JSON into data-owned immutable records with Decimal prices and
+aware timestamps. Separate NFL heuristics from provider parsing; retain observation
+and source-update times independently. Reject ambiguous arrays/invalid values with
+record-level warnings. Keep requests bounded and report scan limits.
+Tradeoffs: offset pagination is not an atomic census; tag/text heuristics are
+incomplete; strict validation can exclude usable portions of malformed records.
+No database, SDK, authentication, or trading capability is needed. Add persistence
+and stronger capture guarantees only with a concrete historical research workflow.
+ADR-005's original Prediction-only scope is expanded by these now-justified records.

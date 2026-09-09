@@ -1,0 +1,30 @@
+[
+  {
+    "id": "event-1",
+    "title": "NFL: Buffalo vs Miami",
+    "slug": "nfl-buf-mia-example",
+    "description": "Synthetic fixture; not a real market.",
+    "tags": [{"id": "tag-example", "slug": "nfl", "label": "NFL"}],
+    "startDate": "2026-09-01T12:00:00Z",
+    "endDate": "2026-09-15T03:00:00+00:00",
+    "markets": [
+      {
+        "id": "market-1",
+        "question": "Will Buffalo win?",
+        "slug": "buffalo-win-example",
+        "conditionId": "condition-example",
+        "questionID": "question-example",
+        "outcomes": "[\"Yes\", \"No\"]",
+        "outcomePrices": "[\"0.62\", \"0.39\"]",
+        "clobTokenIds": "[\"token-yes-example\", \"token-no-example\"]",
+        "active": true,
+        "closed": false,
+        "enableOrderBook": true,
+        "liquidity": "1200.50",
+        "volume": "3000",
+        "gameStartTime": "2026-09-14T20:00:00-04:00",
+        "updatedAt": "2026-09-09T08:00:00Z"
+      }
+    ]
+  }
+]

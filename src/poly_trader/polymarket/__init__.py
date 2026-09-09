@@ -1,1 +1,1 @@
-"""Future read-only market discovery and provider adapters. Normalize into data contracts; keep execution elsewhere."""
+"""Read-only Gamma market discovery and normalization; no execution endpoints."""

@@ -5,7 +5,8 @@
 The only supported execution configuration is `paper`, including the default.
 Any other value fails configuration validation. There is no order client, paper
 fill implementation, live adapter, credential loading, or network activity in the
-CLI. A paper-mode status message is not evidence that paper trading is implemented.
+offline status command. Explicit market-discovery commands perform only public
+Gamma GETs. A paper-mode status message is not evidence that paper trading is implemented.
 
 ## Planned boundary
 

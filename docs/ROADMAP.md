@@ -1,8 +1,9 @@
 # Roadmap
 
-## Next five implementation tasks, in order
+## Version 0 implementation sequence
 
-1. **Read-only Polymarket discovery.** Verify current official API documentation,
+1. **Read-only Polymarket discovery — completed in Phase 1.** Verified official API documentation;
+   see `CURRENT_STATE.md` for implemented scope and limitations. Original target:
    define minimal market/outcome/snapshot contracts, implement bounded HTTP reads
    and NFL filtering/normalization. Test fixtures, pagination, retries, ambiguous
    taxonomy, and timestamp provenance. No order endpoints or credentials required.
@@ -23,7 +24,7 @@
    public wallet history with sample-size/concentration controls. Keep trader
    scores experimental and separate from the baseline until held-out validation.
 
-These tasks are recommendations, not authorized work in the setup milestone.
+Phase 1 is complete. Remaining tasks are recommendations, not work started in Phase 1.
 Each should be a reviewable increment and may need smaller implementation slices.
 
 ## Later
