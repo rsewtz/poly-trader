@@ -1,0 +1,29 @@
+# Credentials and machine configuration
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+# Python / tools
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.DS_Store
+# Local research payloads: commit manifests/documentation deliberately
+/data/*
+!/data/README.md
+/artifacts/*
+!/artifacts/README.md
+/results/*
+!/results/README.md
+*.sqlite
+*.sqlite3
+*.db
