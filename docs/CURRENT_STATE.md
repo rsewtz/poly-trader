@@ -7,7 +7,7 @@ normalization implemented. No predictive model exists.
 
 - Python 3.12+ modular monolith with no runtime dependencies.
 - Foundation safeguards: paper-only configuration, offline default status command,
-  Prediction contract, research directories, operating manual, and documentation.
+  Prediction contract, research directories, and documentation.
 - Read-only Polymarket event/market discovery, normalized observations, bounded
   requests/pagination, NFL metadata classification, and market-inspection CLI.
 - Trader-intelligence methodology in `TRADER_INTELLIGENCE.md`; research design only.
@@ -41,8 +41,7 @@ Local capture: `data/nfl/20260909T175821603824Z-1190f69ebd29`.
 SHA-256: `dca238a4c28e4e79c1f2f95645fa411fe5ecc808440aab6352060d50fd6fb626`.
 Explicit offline CLI replay returned the same game and original retrieval time.
 Git ignore checks confirmed both CSV and manifest are excluded from version control.
-Network access required sandbox approval; `SSL_CERT_FILE=/etc/ssl/cert.pem` used
-the system CA bundle with TLS verification enabled. No credentials or order APIs.
+`SSL_CERT_FILE=/etc/ssl/cert.pem` used the system CA bundle with TLS verification enabled. No credentials or order APIs.
 
 ## Limitations
 
@@ -72,5 +71,4 @@ strategy, backtester, paper execution, or live execution was added.
    conservative result-availability assumptions, chronological splits, and tests.
 3. Build a simple baseline probability model and evaluate held-out predictions.
 
-The roadmap records these dependencies. NFL ingestion changes are uncommitted;
-prior foundation, trader-intelligence design, and market-discovery commits remain.
+The roadmap records these dependencies.

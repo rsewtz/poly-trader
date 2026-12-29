@@ -6,9 +6,9 @@ A Python research tool for sports prediction markets, starting with NFL markets 
 
 ## What works today
 
-- **Market discovery:** finds and lists open Polymarket markets, including NFL ones, through the public read-only API.
+- **Market discovery:** finds and lists open Polymarket markets, including NFL ones, through the public read-only API. It relies on Polymarket's own NFL tag, so some celebrity markets show up too.
 - **NFL data:** downloads schedules and results since 1999 from [nflverse](https://github.com/nflverse), then normalizes teams, scores and kickoff times.
-- **Reproducible snapshots:** every download is saved with a SHA-256 hash and its source details, so a query can be replayed offline.
+- **Reproducible snapshots:** every NFL download is saved with a SHA-256 hash and its source details, so a query can be replayed offline.
 
 ## Try it
 
@@ -27,7 +27,7 @@ The [usage guide](docs/USAGE.md) covers every option and the macOS certificate f
 
 ## Design choices
 
-- **No future data in the past.** Records keep the source and the time they were fetched, so a later backtest can't quietly use information that wasn't available yet.
+- **Time is recorded.** Records keep the time they were fetched, a first step toward backtests that don't use future data.
 - **Bad data fails loudly.** Conflicting rows, corrupt snapshots and ambiguous kickoff times raise errors instead of being guessed.
 - **Paper mode only.** Any other mode is rejected at startup.
 - **Separate jobs.** Models predict, strategies propose, risk approves and execution acts. The [architecture notes](docs/ARCHITECTURE.md) explain the split, and most of those later parts are still empty.
@@ -37,3 +37,7 @@ The [usage guide](docs/USAGE.md) covers every option and the macOS certificate f
 1. Match Polymarket markets to specific NFL games.
 2. Build a point-in-time training dataset.
 3. Test a simple baseline model on held-out seasons.
+
+## AI use
+
+I built this with Codex as a coding assistant. I chose the scope, the paper-only limit and the order of the work.

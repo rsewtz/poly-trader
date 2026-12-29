@@ -8,7 +8,7 @@ outcomes, and expand only after evidence supports the additional complexity.
 
 ## Phases and gates
 
-0. **Foundation (this setup):** modular Python package, operating rules,
+0. **Foundation:** modular Python package, operating rules,
    reproducibility conventions, safe configuration, documentation, offline tests.
 1. **Version 0 research:** read-only NFL market discovery and normalization;
    historical NFL ingestion; a simple probability baseline; probability/price

@@ -32,7 +32,6 @@ public Gamma API without authentication.
 
 Start with [current state](CURRENT_STATE.md), the
 [architecture](ARCHITECTURE.md), and the [roadmap](ROADMAP.md).
-[AGENTS.md](../AGENTS.md) is the compact contributor operating manual.
 
 ## Read-only discovery
 
@@ -50,7 +49,7 @@ Prices are Gamma reference probabilities, not executable quotes. See
 [the data-source policy](DATA_SOURCES.md) for timestamp and coverage limits.
 
 If Python reports certificate verification failure, configure a trusted CA bundle
-for your installation. On this macOS workspace the verified command was:
+for your installation. This command worked on macOS:
 
 ```sh
 SSL_CERT_FILE=/etc/ssl/cert.pem poly-trader markets nfl --page-size 2 --max-pages 1
